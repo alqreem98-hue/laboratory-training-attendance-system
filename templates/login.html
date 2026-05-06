@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratory Training Attendance System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{min-height:100vh;background:#f5f8fb;font-family:"Segoe UI",Arial,sans-serif;color:#102030;}
+.login-wrapper{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px;}
+.login-card{position:relative;width:100%;max-width:460px;background:#ffffff;border:1px solid rgba(15,23,42,.10);border-radius:26px;padding:118px 34px 38px;box-shadow:0 18px 45px rgba(15,23,42,.08);}
+.corner-logo{position:absolute;top:28px;width:72px;height:72px;object-fit:contain;background:white;border-radius:16px;padding:7px;border:1px solid rgba(15,23,42,.12);}
+.corner-logo.left{left:34px;}
+.corner-logo.right{right:34px;}
+h1{font-size:31px;line-height:1.25;font-weight:800;margin-bottom:8px;text-align:left;}
+.subtitle{color:#64748b;font-size:15px;margin-bottom:34px;text-align:left;}
+label{display:block;margin-bottom:10px;color:#102030;font-size:16px;font-weight:700;}
+input{width:100%;padding:17px 18px;border-radius:14px;border:1px solid rgba(15,23,42,.13);background:#eef4f7;color:#102030;font-size:17px;outline:none;margin-bottom:24px;}
+input:focus{border-color:#20c5bb;box-shadow:0 0 0 3px rgba(32,197,187,.15);}
+button{width:100%;padding:18px;border:none;border-radius:16px;background:#0f9f91;color:white;font-size:19px;font-weight:800;cursor:pointer;}
+.admin-link,.back-link{margin-top:28px;text-align:center;}
+.admin-link a,.back-link a{color:#20c5bb;text-decoration:none;font-weight:700;font-size:16px;}
+.back-link a{color:#64748b;}
+.flash{padding:12px 14px;border-radius:12px;background:rgba(239,68,68,.15);color:#fecaca;border:1px solid rgba(239,68,68,.35);margin-bottom:12px;}
+@media(max-width:600px){.login-wrapper{padding:18px}.login-card{padding:104px 24px 30px;border-radius:22px}.corner-logo{width:62px;height:62px;top:24px}.corner-logo.left{left:24px}.corner-logo.right{right:24px}h1{font-size:26px}.subtitle{font-size:14px}}
+
+.login-lang-toggle{
+  position:absolute;
+  top:18px;
+  right:18px;
+  width:auto;
+  padding:7px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.16);
+  color:#64748b;
+  font-size:12px;
+  font-weight:700;
+}
+</style>
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card">
+    <img class="corner-logo left" src="{{ url_for('static', filename='images/university_logo.png') }}" alt="University Logo">
+    <img class="corner-logo right" src="{{ url_for('static', filename='images/lab_logo.png') }}" alt="Laboratory Logo">
+
+    <h1>Laboratory Training Attendance System</h1>
+    <div class="subtitle">University Central Laboratory</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>Trainee ID</label>
+      <input type="text" name="trainee_id" required>
+      <button type="submit">Continue →</button>
+    </form>
+
+    <div class="admin-link"><a href="/admin">Supervisor / Admin Login</a></div>
+  </div>
+</div>
+</body>
+</html>

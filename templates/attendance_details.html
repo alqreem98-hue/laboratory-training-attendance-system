@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Attendance History — {{ trainee.trainee_name }}{% endblock %}
+
+{% block body %}
+<nav class="navbar">
+  <a href="{{ url_for('trainee_dashboard') }}" class="nav-brand">
+    <div class="nav-brand-icon">⚗</div>
+    <div>
+      <span class="nav-brand-name">Laboratory Attendance</span>
+      <span class="nav-brand-sub">University Central Laboratory</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="{{ url_for('trainee_dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('attendance_details') }}" class="active">Attendance History</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-id-badge">{{ trainee.trainee_id }}</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div style="max-width:1100px; margin:0 auto; padding:1.75rem;">
+
+  <div style="margin-bottom:1.25rem;">
+    <a href="{{ url_for('trainee_dashboard') }}" style="font-size:0.85rem; color:var(--text-muted); text-decoration:none;">← Back to Dashboard</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-title">Attendance History</div>
+    <div class="page-subtitle">{{ trainee.trainee_name }} · {{ trainee.laboratory }}</div>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="stats-grid" style="margin-bottom:1.5rem;">
+    <div class="stat-card">
+      <div class="stat-card-icon">📅</div>
+      <div class="stat-card-value" style="font-size:1.1rem; padding-top:0.25rem;">{{ trainee.start_date() or '—' }}</div>
+      <div class="stat-card-label">Start Date</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon">🗓</div>
+      <div class="stat-card-value" style="font-size:1.1rem; padding-top:0.25rem;">{{ trainee.last_attendance() or '—' }}</div>
+      <div class="stat-card-label">Last Attendance</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon">⏱</div>
+      <div class="stat-card-value">{{ trainee.hours_display() }}</div>
+      <div class="stat-card-label">Total Hours</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-card-icon">✅</div>
+      <div class="stat-card-value">{{ trainee.total_days() }}</div>
+      <div class="stat-card-label">Total Days</div>
+    </div>
+  </div>
+
+  <!-- Records table -->
+  <div class="card" style="padding:0;">
+    <div class="card-header">
+      <span class="card-title">Attendance Records</span>
+      <span style="font-size:0.82rem; color:var(--text-muted);">{{ records|length }} record(s)</span>
+    </div>
+    {% if records %}
+    <div class="table-wrap" style="border:none; border-radius:0 0 var(--radius) var(--radius);">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Duration</th>
+            <th>Task Summary</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td style="color:var(--text-muted); font-size:0.82rem;">{{ loop.index }}</td>
+            <td class="td-primary">{{ r.check_in.strftime('%d %b %Y') }}</td>
+            <td class="td-mono">{{ r.check_in.strftime('%H:%M') }}</td>
+            <td class="td-mono">{{ r.check_out.strftime('%H:%M') if r.check_out else '—' }}</td>
+            <td style="font-family:'SF Mono','Consolas',monospace; font-size:0.9rem; color:var(--accent); font-weight:600;">{{ r.daily_hours_display() }}</td>
+            <td style="max-width:240px; font-size:0.875rem;">{{ r.daily_task_summary or '—' }}</td>
+            <td>
+              {% if r.check_out %}
+              <span class="badge badge-green">Completed</span>
+              {% else %}
+              <span class="badge badge-orange">Open Check-in</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="es-icon">📋</div>
+      <p>No attendance records yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
