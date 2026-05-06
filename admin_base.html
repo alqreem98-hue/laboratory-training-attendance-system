@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block body %}
+
+<nav class="navbar">
+  <a href="{{ url_for('admin_dashboard') }}" class="nav-brand">
+    <div class="brand-logos single">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/lab_logo.png') }}" alt="Laboratory logo">
+    </div>
+    <div>
+      <span class="nav-brand-name">Laboratory Attendance</span>
+      <span class="nav-brand-sub">University Central Laboratory</span>
+    </div>
+  </a>
+
+  <div class="nav-right">
+    <span class="nav-id-badge">Admin</span>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Main</div>
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="sidebar-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+      <span class="si">📊</span> Dashboard
+    </a>
+
+    <div class="sidebar-section-label">Management</div>
+    <a href="{{ url_for('admin_trainees') }}"
+       class="sidebar-link {% if request.endpoint == 'admin_trainees' %}active{% endif %}">
+      <span class="si">👥</span> Trainees
+    </a>
+    <a href="{{ url_for('admin_attendance') }}"
+       class="sidebar-link {% if request.endpoint == 'admin_attendance' %}active{% endif %}">
+      <span class="si">📋</span> Attendance Summary
+    </a>
+    <a href="{{ url_for('admin_settings') }}"
+       class="sidebar-link {% if request.endpoint == 'admin_settings' %}active{% endif %}">
+      <span class="si">⚙</span> Settings
+    </a>
+
+    <div class="sidebar-section-label">Export</div>
+    <a href="{{ url_for('export_attendance') }}" class="sidebar-link">
+      <span class="si">📥</span> Attendance CSV
+    </a>
+    <a href="{{ url_for('export_trainees') }}" class="sidebar-link">
+      <span class="si">📥</span> Trainees CSV
+    </a>
+  </aside>
+
+  <main class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </main>
+
+</div>
+{% endblock %}

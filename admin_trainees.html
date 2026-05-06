@@ -1,0 +1,175 @@
+{% extends "admin_base.html" %}
+{% block title %}Trainees — {{ system_name }}{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row" style="margin-bottom:1.5rem;">
+  <div>
+    <div class="page-title">Trainee Management</div>
+    <div class="page-subtitle">{{ trainees|length }} trainee(s) registered</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('addModal')">
+    + Add New Trainee
+  </button>
+</div>
+
+<!-- Trainees table -->
+<div class="card" style="padding:0;">
+  <div class="card-header">
+    <span class="card-title">Registered Trainees</span>
+  </div>
+
+  {% if trainees %}
+  <div class="table-wrap" style="border:none; border-radius:0 0 var(--radius) var(--radius);">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Trainee ID</th>
+          <th>Full Name</th>
+          <th>Laboratory</th>
+          <th>Supervisor</th>
+          <th>Status</th>
+          <th>Hours</th>
+          <th>Days</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in trainees %}
+        <tr>
+          <td style="font-size:0.82rem; color:var(--text-muted);">{{ loop.index }}</td>
+          <td class="td-mono" style="color:var(--accent); font-weight:600;">{{ t.trainee_id }}</td>
+          <td class="td-primary">{{ t.trainee_name }}</td>
+          <td>{{ t.laboratory }}</td>
+          <td>{{ t.supervisor }}</td>
+          <td>
+            {% if t.status == 'Active' %}
+            <span class="badge badge-green">Active</span>
+            {% else %}
+            <span class="badge badge-red">Withdrawn</span>
+            {% endif %}
+          </td>
+          <td style="font-family:'SF Mono','Consolas',monospace; color:var(--accent); font-weight:600;">{{ t.hours_display() }}</td>
+          <td style="font-family:'SF Mono','Consolas',monospace; color:var(--green);">{{ t.total_days() }}</td>
+          <td>
+            <div style="display:flex; gap:0.4rem; flex-wrap:nowrap;">
+              <button class="btn btn-outline btn-sm"
+                onclick='openEditModal({
+                  "id":           {{ t.id }},
+                  "trainee_name": {{ t.trainee_name | tojson }},
+                  "laboratory":   {{ t.laboratory   | tojson }},
+                  "supervisor":   {{ t.supervisor   | tojson }},
+                  "status":       {{ t.status       | tojson }}
+                })'>Edit</button>
+              <form method="POST"
+                    action="{{ url_for('delete_trainee', tid=t.id) }}"
+                    onsubmit="return confirm('Delete {{ t.trainee_name }} and all their records?');"
+                    style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">👥</div>
+    <p>No trainees registered yet. Click <strong>Add New Trainee</strong> to get started.</p>
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ── Add Modal ───────────────────────────────────────────── -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-title">+ Add New Trainee</div>
+    <form method="POST" action="{{ url_for('add_trainee') }}">
+
+      <div class="form-group">
+        <label>Trainee ID *</label>
+        <input type="text" name="trainee_id" placeholder="e.g. T2024001" required>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" name="trainee_name" placeholder="Full name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Laboratory *</label>
+        <select name="laboratory" required>
+          <option value="">Select a laboratory…</option>
+          {% for lab in labs %}
+          <option value="{{ lab }}">{{ lab }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Supervisor *</label>
+        <input type="text" name="supervisor" placeholder="Supervisor name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status">
+          <option value="Active">Active</option>
+          <option value="Withdrawn">Withdrawn</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Trainee</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ── Edit Modal ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title">✏ Edit Trainee</div>
+    <form method="POST" id="editForm" action="">
+
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" name="trainee_name" id="edit_name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Laboratory *</label>
+        <select name="laboratory" id="edit_lab" required>
+          {% for lab in labs %}
+          <option value="{{ lab }}">{{ lab }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Supervisor *</label>
+        <input type="text" name="supervisor" id="edit_supervisor" required>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" id="edit_status">
+          <option value="Active">Active</option>
+          <option value="Withdrawn">Withdrawn</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

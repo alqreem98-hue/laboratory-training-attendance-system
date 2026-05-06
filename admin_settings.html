@@ -1,0 +1,127 @@
+{% extends "admin_base.html" %}
+{% block title %}Settings — {{ system_name }}{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+  <div class="page-title">System Settings</div>
+  <div class="page-subtitle">Configure training requirements, appearance, and system options</div>
+</div>
+
+<form method="POST" action="{{ url_for('admin_settings') }}" style="max-width:680px;">
+
+  <!-- Training Requirements -->
+  <div class="settings-section">
+    <div class="settings-section-header">📊 Training Requirements</div>
+    <div class="settings-section-body">
+      <div class="grid-2">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Minimum Required Hours</label>
+          <input type="number" name="min_hours" value="{{ min_hours }}" min="1" max="10000">
+          <div class="form-hint">Current: {{ min_hours }} hours</div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Minimum Required Days</label>
+          <input type="number" name="min_days" value="{{ min_days }}" min="1" max="365">
+          <div class="form-hint">Current: {{ min_days }} days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Labels -->
+  <div class="settings-section">
+    <div class="settings-section-header">🏷 Status Labels</div>
+    <div class="settings-section-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Active Label</label>
+          <input type="text" name="status_active" value="{{ status_active }}">
+        </div>
+        <div class="form-group">
+          <label>Withdrawn Label</label>
+          <input type="text" name="status_withdrawn" value="{{ status_withdrawn }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Completed Minimum Label</label>
+          <input type="text" name="status_completed" value="{{ status_completed }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Below Minimum Label</label>
+          <input type="text" name="status_below" value="{{ status_below }}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Laboratories -->
+  <div class="settings-section">
+    <div class="settings-section-header">🔬 Laboratories</div>
+    <div class="settings-section-body">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Laboratory Names (one per line)</label>
+        <textarea name="laboratories_text" rows="5">{{ labs_text }}</textarea>
+        <div class="form-hint">Each line is a separate laboratory. These appear in the Trainee add/edit form.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Name -->
+  <div class="settings-section">
+    <div class="settings-section-header">🏛 System Information</div>
+    <div class="settings-section-body">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>System Name</label>
+        <input type="text" name="system_name" value="{{ system_name }}">
+        <div class="form-hint">Appears in the navbar and page titles.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appearance -->
+  <div class="settings-section">
+    <div class="settings-section-header">🎨 Appearance</div>
+    <div class="settings-section-body">
+
+      <!-- Theme Mode -->
+        <div class="form-hint">The selected mode is applied across the entire system and saved to the database.</div>
+      </div>
+
+      <!-- Accent Color -->
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Accent Color</label>
+        <div style="display:flex; gap:0.75rem; align-items:center;">
+          <input type="color" name="theme_accent" id="accent-color-input"
+                 value="{{ theme_accent }}" style="width:60px; flex-shrink:0;">
+          <input type="text" id="accent-hex-display" value="{{ theme_accent }}"
+                 style="flex:1; font-family:'SF Mono','Consolas',monospace;"
+                 readonly>
+        </div>
+        <div class="form-hint">
+          Dark mode default: <code>#17c3b2</code> · Light mode default: <code>#0f9f91</code>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Save -->
+  <div style="display:flex; gap:0.75rem; align-items:center; margin-top:0.25rem;">
+    <button type="submit" class="btn btn-primary btn-lg">
+      💾 Save All Settings
+    </button>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Cancel</a>
+  </div>
+
+</form>
+
+<script>
+// Sync color picker value to hex text display
+var picker = document.getElementById('accent-color-input');
+var hexDisplay = document.getElementById('accent-hex-display');
+if (picker && hexDisplay) {
+  picker.addEventListener('input', function () {
+    hexDisplay.value = picker.value;
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "admin_base.html" %}
+{% block title %}Dashboard — {{ system_name }}{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row" style="margin-bottom:1.5rem;">
+  <div>
+    <div class="page-title">Operations Dashboard</div>
+    <div class="page-subtitle">Real-time laboratory training overview</div>
+  </div>
+  <div style="text-align:right;">
+    <div id="live-clock" style="font-size:1.3rem; font-weight:700; font-family:'SF Mono','Consolas',monospace; color:var(--accent);">--:--:--</div>
+    <div id="live-date" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="stats-grid" style="margin-bottom:1.5rem;">
+  <div class="stat-card">
+    <div class="stat-card-icon">⏱</div>
+    <div class="stat-card-value">{{ total_hours }}</div>
+    <div class="stat-card-label">Total Hours Logged</div>
+  </div>
+  <div class="stat-card white">
+    <div class="stat-card-icon">👥</div>
+    <div class="stat-card-value">{{ total_trainees }}</div>
+    <div class="stat-card-label">Total Trainees</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-card-icon">✅</div>
+    <div class="stat-card-value">{{ currently_in }}</div>
+    <div class="stat-card-label">Currently Checked In</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon">🏆</div>
+    <div class="stat-card-value">{{ completed_count }}</div>
+    <div class="stat-card-label">Completed Minimum</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-card-icon">⚠</div>
+    <div class="stat-card-value">{{ below_min_count }}</div>
+    <div class="stat-card-label">Below Minimum</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-card-icon">⛔</div>
+    <div class="stat-card-value">{{ withdrawn_trainees }}</div>
+    <div class="stat-card-label">Withdrawn</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-card-icon">📍</div>
+    <div class="stat-card-value">{{ active_trainees }}</div>
+    <div class="stat-card-label">Active Trainees</div>
+  </div>
+</div>
+
+<!-- Chart + Labs -->
+<div class="grid-2" style="margin-bottom:1.5rem; align-items:start;">
+
+  <!-- Trend chart -->
+  <div class="chart-wrap">
+    <div class="chart-title">Daily Training Hours — Last 14 Days</div>
+    <canvas id="trendChart" height="190"></canvas>
+  </div>
+
+  <!-- Lab summary -->
+  <div style="display:flex; flex-direction:column; gap:0.875rem;">
+    {% for lab, stats in lab_stats.items() %}
+    <div class="lab-card">
+      <div class="lab-card-name">
+        {% if 'Characterization' in lab %}🔬
+        {% elif 'Chemistry' in lab %}⚗
+        {% else %}🧫{% endif %}
+        {{ lab }}
+      </div>
+      <div class="lab-card-row">
+        <div class="lab-card-metric">
+          <div class="lab-card-metric-val">{{ stats.count }}</div>
+          <div class="lab-card-metric-lbl">Trainees</div>
+        </div>
+        <div class="lab-card-metric">
+          <div class="lab-card-metric-val" style="color:var(--blue);">
+            {{ '%02d:%02d' | format((stats.hours|int), ((stats.hours % 1) * 60)|int) }}
+          </div>
+          <div class="lab-card-metric-lbl">Hours</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Top trainees table -->
+<div class="card" style="padding:0; margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title">Top Trainees by Hours</span>
+    <a href="{{ url_for('admin_attendance') }}" class="btn btn-outline btn-sm">View All →</a>
+  </div>
+  {% if top_trainees %}
+  <div class="table-wrap" style="border:none; border-radius:0 0 var(--radius) var(--radius);">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Name</th>
+          <th>Trainee ID</th>
+          <th>Laboratory</th>
+          <th>Hours</th>
+          <th>Days</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in top_trainees %}
+        <tr>
+          <td>
+            <span class="rank-cell {% if loop.index == 1 %}r1{% elif loop.index == 2 %}r2{% elif loop.index == 3 %}r3{% endif %}">
+              {{ loop.index }}
+            </span>
+          </td>
+          <td class="td-primary">{{ t.trainee_name }}</td>
+          <td class="td-mono" style="color:var(--accent);">{{ t.trainee_id }}</td>
+          <td>{{ t.laboratory }}</td>
+          <td style="font-family:'SF Mono','Consolas',monospace; font-weight:700; color:var(--accent);">{{ t.hours_display() }}</td>
+          <td style="font-family:'SF Mono','Consolas',monospace; color:var(--green);">{{ t.total_days() }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><div class="es-icon">👥</div><p>No trainees yet.</p></div>
+  {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+var isLight = document.body.classList.contains('light');
+var gridColor  = isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.05)';
+var tickColor  = isLight ? '#64748b' : '#8da2b5';
+var barColor   = isLight ? 'rgba(15,159,145,0.75)' : 'rgba(23,195,178,0.75)';
+var borderColor= isLight ? '#0f9f91' : '#17c3b2';
+
+var trendData = {{ trend_data | tojson }};
+var ctx = document.getElementById('trendChart').getContext('2d');
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: trendData.map(function(d){ return d.date; }),
+    datasets: [{
+      label: 'Training Hours',
+      data:  trendData.map(function(d){ return d.hours; }),
+      backgroundColor: barColor,
+      borderColor: borderColor,
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            var h = Math.floor(ctx.raw);
+            var m = Math.round((ctx.raw % 1) * 60);
+            return ' ' + h + 'h ' + m + 'm';
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } }, beginAtZero: true }
+    }
+  }
+});
+</script>
+{% endblock %}
